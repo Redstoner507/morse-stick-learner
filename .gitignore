@@ -4,8 +4,8 @@
 .vscode/launch.json
 .vscode/ipch
 
-secrets.h
-
 .venv/
+__pycache__/
+*.pyc
 
 .vscode/

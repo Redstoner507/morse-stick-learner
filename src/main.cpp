@@ -16,7 +16,9 @@ void setup() {
     if (!M5.Imu.isEnabled()) {
         M5.Lcd.print("Erreur IMU");
         Serial.println("Erreur : IMU non initialisee");
-        while (true) { delay(1000); }
+        while (true) {
+            delay(1000);
+        }
     }
 
     M5.Lcd.print("MorseSL V0.1");
