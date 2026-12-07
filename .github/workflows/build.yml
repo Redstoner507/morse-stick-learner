@@ -1,4 +1,4 @@
-name: Morse Stick Learner - CI
+name: Firmware Build
 
 on:
   push:
@@ -15,56 +15,54 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
-  formatting:
-    name: C++ Formatting
+
+  # --------------------------------------------------
+  # Detect firmware-related changes
+  # --------------------------------------------------
+  changes:
+    name: Detect Changes
     runs-on: ubuntu-latest
+
+    outputs:
+      firmware: ${{ steps.filter.outputs.firmware }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Install clang-format
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang-format
-
-      - name: Check C++ formatting
-        shell: bash
-        run: |
-          find src include lib -type f \
-            \( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.ino' \) \
-            2>/dev/null -print0 |
-            xargs -0 -r clang-format --dry-run --Werror
-
-  static-analysis:
-    name: PlatformIO Static Analysis
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install Python
-        uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          fetch-depth: 0
 
-      - name: Install PlatformIO
-        run: |
-          python -m venv .venv
-          .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install platformio
+      - name: Detect changed files
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            firmware:
+              - 'platformio.ini'
+              - 'src/**'
+              - 'include/**'
+              - 'lib/**'
+              - 'test/**'
+              - 'boards/**'
+              - 'extra_scripts/**'
+              - '.github/workflows/build.yml'
 
-      - name: Run static analysis
-        run: |
-          .venv/bin/pio check -e sticks3 --fail-on-defect=medium
-
+  # --------------------------------------------------
+  # Firmware Build
+  # --------------------------------------------------
   firmware-build:
     name: Firmware Build
     runs-on: ubuntu-latest
 
+    needs: changes
+
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.firmware == 'true'
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -74,16 +72,38 @@ jobs:
         with:
           python-version: "3.12"
 
+      # ----------------------------------------------
+      # PlatformIO cache
+      # ----------------------------------------------
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            .pio
+          key: ${{ runner.os }}-pio-sticks3-${{ hashFiles('platformio.ini') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-pio-sticks3-${{ hashFiles('platformio.ini') }}-
+
+      # ----------------------------------------------
+      # Install PlatformIO
+      # ----------------------------------------------
       - name: Install PlatformIO
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --upgrade pip
           .venv/bin/python -m pip install platformio
 
+      # ----------------------------------------------
+      # Build firmware
+      # ----------------------------------------------
       - name: Build firmware
         run: |
           .venv/bin/pio run -e sticks3
 
+      # ----------------------------------------------
+      # Upload firmware
+      # ----------------------------------------------
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:

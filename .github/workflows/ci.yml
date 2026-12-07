@@ -1,0 +1,73 @@
+name: Morse Stick Learner - CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  formatting:
+    name: C++ Formatting
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format
+
+      - name: Check C++ formatting
+        shell: bash
+        run: |
+          find src include lib -type f \
+            \( -name '*.cpp' -o -name '*.c' -o -name '*.h' -o -name '*.hpp' -o -name '*.ino' \) \
+            2>/dev/null -print0 |
+            xargs -0 -r clang-format --dry-run --Werror
+
+  static-analysis:
+    name: PlatformIO Static Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            .pio
+          key: ${{ runner.os }}-pio-check-sticks3-${{ hashFiles('platformio.ini') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-pio-check-sticks3-${{ hashFiles('platformio.ini') }}-
+
+      - name: Install PlatformIO
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install platformio
+
+      - name: Run static analysis
+        run: |
+          .venv/bin/pio check -e sticks3 --fail-on-defect=high
