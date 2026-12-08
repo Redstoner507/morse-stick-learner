@@ -1,6 +1,15 @@
 #include <M5Unified.h>
 
+#include "morse.h"
+
+// Global Variable
+unsigned long lastInput = 0;
+
 int lineHeight;
+
+std::string morseCode = "";
+
+// Setup
 
 void setup() {
     auto cfg = M5.config();
@@ -25,29 +34,29 @@ void setup() {
     M5.Lcd.setCursor(4, 4 + lineHeight);
 }
 
-unsigned long startA = 0;
-unsigned long startB = 0;
+// Main Loop
 
 void loop() {
     M5.update();
 
     if (M5.BtnA.wasPressed()) {
-        startA = millis();
-        M5.Lcd.print(".");
+        lastInput = millis();
+        morseCode += ".";
     }
 
     if (M5.BtnA.wasReleased()) {
-        unsigned long duration = millis() - startA;
-        Serial.printf("Point : %lu ms\n", duration);
     }
 
     if (M5.BtnB.wasPressed()) {
-        startB = millis();
-        M5.Lcd.print("-");
+        lastInput = millis();
+        morseCode += "-";
     }
 
     if (M5.BtnB.wasReleased()) {
-        unsigned long duration = millis() - startB;
-        Serial.printf("Trait : %lu ms\n", duration);
+    }
+
+    if (millis() - lastInput > 500) {
+        M5.Lcd.print(morseToChar(morseCode));
+        morseCode = "";
     }
 }

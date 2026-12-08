@@ -1,0 +1,2 @@
+Temps d'appui max sur un bouton : 200 ms
+Temps moyen : 150 ms
