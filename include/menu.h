@@ -1,14 +1,7 @@
 #pragma once
 
-#include <Arduino.h>
-
-enum class AppMode : uint8_t {
-    MENU,
-    TEST,
-    DICTIONNAIRE
-};
+#include "app_mode.h"
 
 void menuBegin();
-void menuUpdate();
-
-AppMode menuGetMode();
+// Renvoie true lorsqu'un mode a ete choisi.
+bool menuUpdate(AppMode& selectedMode);
