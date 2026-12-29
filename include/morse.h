@@ -5,11 +5,11 @@
 
 // Donnees Morse partagees par tous les modes de l'application.
 struct MorseEntry {
-    char letter;
-    const char* morse;
+    char character;
+    const char* morseCode;
 };
 
-extern const MorseEntry morseTable[];
+extern const MorseEntry MORSE_ENTRIES[];
 extern const size_t MORSE_ENTRY_COUNT;
 
 char morseToChar(std::string_view morseCode);

@@ -10,8 +10,8 @@ namespace {
 
 constexpr unsigned long LONG_PRESS_MS = 700;
 constexpr unsigned long CHARACTER_GAP_MS = 500;
-unsigned long btnBPressTime = 0;
-unsigned long lastInput = 0;
+unsigned long buttonBPressTime = 0;
+unsigned long lastInputTime = 0;
 std::string morseCode;
 std::string decodedText;
 
@@ -29,8 +29,8 @@ void drawInput() {
 } // namespace
 
 void testModeBegin() {
-    btnBPressTime = 0;
-    lastInput = 0;
+    buttonBPressTime = 0;
+    lastInputTime = 0;
     morseCode.clear();
     decodedText.clear();
 
@@ -53,19 +53,19 @@ void testModeBegin() {
 bool testModeUpdate() {
     bool inputChanged = false;
     if (M5.BtnA.wasPressed()) {
-        lastInput = millis();
+        lastInputTime = millis();
         morseCode += ".";
         inputChanged = true;
     }
 
     if (M5.BtnB.wasPressed()) {
-        btnBPressTime = millis();
-        lastInput = millis();
+        buttonBPressTime = millis();
+        lastInputTime = millis();
         morseCode += "-";
         inputChanged = true;
     }
 
-    if (!morseCode.empty() && millis() - lastInput > CHARACTER_GAP_MS) {
+    if (!morseCode.empty() && millis() - lastInputTime > CHARACTER_GAP_MS) {
         const char decoded = morseToChar(morseCode);
         decodedText += decoded == 0 ? '?' : decoded;
         morseCode.clear();
@@ -76,5 +76,5 @@ bool testModeUpdate() {
         drawInput();
     }
 
-    return M5.BtnB.isPressed() && millis() - btnBPressTime >= LONG_PRESS_MS;
+    return M5.BtnB.isPressed() && millis() - buttonBPressTime >= LONG_PRESS_MS;
 }

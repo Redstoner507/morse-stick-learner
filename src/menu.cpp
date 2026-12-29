@@ -5,7 +5,7 @@
 namespace {
 
 constexpr const char* MENU_ITEMS[] = {"TEST", "DICTIONNAIRE"};
-constexpr AppMode MENU_MODES[] = {AppMode::TEST, AppMode::DICTIONNAIRE};
+constexpr AppMode MENU_MODES[] = {AppMode::TEST, AppMode::DICTIONARY};
 constexpr uint8_t MENU_COUNT = sizeof(MENU_ITEMS) / sizeof(MENU_ITEMS[0]);
 constexpr int ITEM_STEP = 32;
 constexpr int ITEM_HEIGHT = 22;

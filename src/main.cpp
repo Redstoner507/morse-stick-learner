@@ -19,7 +19,7 @@ void enterMode(AppMode mode) {
     case AppMode::TEST:
         testModeBegin();
         break;
-    case AppMode::DICTIONNAIRE:
+    case AppMode::DICTIONARY:
         dictionaryBegin();
         break;
     }
@@ -50,7 +50,7 @@ void loop() {
             enterMode(AppMode::MENU);
         }
         break;
-    case AppMode::DICTIONNAIRE:
+    case AppMode::DICTIONARY:
         if (dictionaryUpdate()) {
             enterMode(AppMode::MENU);
         }
