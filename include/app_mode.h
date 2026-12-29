@@ -2,4 +2,4 @@
 
 #include <cstdint>
 
-enum class AppMode : uint8_t { MENU, TEST, DICTIONARY };
+enum class AppMode : uint8_t { MENU, TEST, LEARN, DICTIONARY };

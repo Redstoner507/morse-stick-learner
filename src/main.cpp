@@ -2,6 +2,7 @@
 
 #include "app_mode.h"
 #include "dictionary.h"
+#include "learn.h"
 #include "menu.h"
 #include "test_mode.h"
 
@@ -18,6 +19,9 @@ void enterMode(AppMode mode) {
         break;
     case AppMode::TEST:
         testModeBegin();
+        break;
+    case AppMode::LEARN:
+        learnBegin();
         break;
     case AppMode::DICTIONARY:
         dictionaryBegin();
@@ -47,6 +51,11 @@ void loop() {
     }
     case AppMode::TEST:
         if (testModeUpdate()) {
+            enterMode(AppMode::MENU);
+        }
+        break;
+    case AppMode::LEARN:
+        if (learnUpdate()) {
             enterMode(AppMode::MENU);
         }
         break;

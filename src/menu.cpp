@@ -4,10 +4,9 @@
 
 namespace {
 
-constexpr const char* MENU_ITEMS[] = {"TEST", "DICTIONNAIRE"};
-constexpr AppMode MENU_MODES[] = {AppMode::TEST, AppMode::DICTIONARY};
+constexpr const char* MENU_ITEMS[] = {"TESTER", "APPRENDRE", "DICTIONNAIRE"};
+constexpr AppMode MENU_MODES[] = {AppMode::TEST, AppMode::LEARN, AppMode::DICTIONARY};
 constexpr uint8_t MENU_COUNT = sizeof(MENU_ITEMS) / sizeof(MENU_ITEMS[0]);
-constexpr int ITEM_STEP = 32;
 constexpr int ITEM_HEIGHT = 22;
 
 uint8_t selectedItem = 0;
@@ -26,9 +25,14 @@ void drawMenu() {
     M5.Lcd.setTextColor(0xFFFF, 0x0000);
     M5.Lcd.drawString("MENU PRINCIPAL", 6, 24);
 
-    const int startY = 42;
+    constexpr int listTop = 42;
+    const int footerY = height - 17;
+    const int listBottom = footerY - 5;
+    const int itemStep =
+        MENU_COUNT > 1 ? (listBottom - listTop - ITEM_HEIGHT) / (MENU_COUNT - 1) : 0;
+
     for (uint8_t i = 0; i < MENU_COUNT; ++i) {
-        const int y = startY + i * ITEM_STEP;
+        const int y = listTop + i * itemStep;
         if (i == selectedItem) {
             M5.Lcd.fillRoundRect(4, y, width - 8, ITEM_HEIGHT, 3, 0x07FF);
             M5.Lcd.setTextColor(0x0000, 0x07FF);
