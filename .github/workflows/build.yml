@@ -1,3 +1,4 @@
+
 name: Firmware Build
 
 on:
@@ -21,9 +22,6 @@ permissions:
 
 jobs:
 
-  # --------------------------------------------------
-  # Detect firmware-related changes
-  # --------------------------------------------------
   changes:
     name: Detect Changes
     runs-on: ubuntu-latest
@@ -52,9 +50,6 @@ jobs:
               - 'extra_scripts/**'
               - '.github/workflows/build.yml'
 
-  # --------------------------------------------------
-  # Firmware Build
-  # --------------------------------------------------
   firmware-build:
     name: Firmware Build
     runs-on: ubuntu-latest
@@ -74,38 +69,30 @@ jobs:
         with:
           python-version: "3.12"
 
-      # ----------------------------------------------
-      # PlatformIO cache
-      # ----------------------------------------------
-      - name: Cache PlatformIO
+      - name: Cache PlatformIO packages
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.platformio
-            .pio
-          key: ${{ runner.os }}-pio-sticks3-${{ hashFiles('platformio.ini') }}-${{ github.sha }}
+          path: ~/.platformio
+          key: ${{ runner.os }}-pio-sticks3-${{ hashFiles('platformio.ini') }}
           restore-keys: |
-            ${{ runner.os }}-pio-sticks3-${{ hashFiles('platformio.ini') }}-
+            ${{ runner.os }}-pio-sticks3-
 
-      # ----------------------------------------------
-      # Install PlatformIO
-      # ----------------------------------------------
       - name: Install PlatformIO
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --upgrade pip
           .venv/bin/python -m pip install platformio
 
-      # ----------------------------------------------
-      # Build firmware
-      # ----------------------------------------------
+      # Always resolve dependencies from platformio.ini
+      - name: Install project dependencies
+        run: |
+          rm -rf .pio/libdeps
+          .venv/bin/pio pkg install -e sticks3
+
       - name: Build firmware
         run: |
           .venv/bin/pio run -e sticks3
 
-      # ----------------------------------------------
-      # Upload firmware
-      # ----------------------------------------------
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
