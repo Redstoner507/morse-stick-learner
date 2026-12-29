@@ -44,7 +44,10 @@ void drawDictionary() {
     const size_t pageCount = (MORSE_ENTRY_COUNT + ROWS_PER_PAGE - 1) / ROWS_PER_PAGE;
     M5.Lcd.setTextColor(0x7BEF, 0x0000);
     M5.Lcd.drawString(String(page) + "/" + String(pageCount), width - 37, 25);
-    M5.Lcd.drawString("A: SUIVANT  B: PRECEDENT", 6, height - 13);
+    M5.Lcd.drawLine(5, height - 17, width - 5, height - 17, 0x7BEF);
+    M5.Lcd.setTextSize(1);
+    M5.Lcd.setTextColor(0x7BEF, 0x0000);
+    M5.Lcd.drawString("A : SUIVANT  B : PRECEDENT", 6, height - 13);
 }
 
 } // namespace

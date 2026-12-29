@@ -44,8 +44,9 @@ void drawMenu() {
     }
 
     M5.Lcd.drawLine(5, height - 17, width - 5, height - 17, 0x7BEF);
+    M5.Lcd.setTextSize(1);
     M5.Lcd.setTextColor(0x7BEF, 0x0000);
-    M5.Lcd.drawString("A: SUIVANT  B: OUVRIR", 6, height - 13);
+    M5.Lcd.drawString("A : SUIVANT  B : OUVRIR", 6, height - 13);
 }
 
 } // namespace
