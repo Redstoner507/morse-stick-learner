@@ -1,0 +1,31 @@
+
+name: Restrict PR to main
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
+
+jobs:
+  validate-source-branch:
+    name: Validate source branch
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check source branch
+        run: |
+          SOURCE_BRANCH="${{ github.head_ref }}"
+
+          if [[ "$SOURCE_BRANCH" == "develop" ]] || \
+             [[ "$SOURCE_BRANCH" =~ ^hotfix/ ]]; then
+            echo "PR autorisée depuis $SOURCE_BRANCH"
+          else
+            echo "PR refusée depuis $SOURCE_BRANCH"
+            echo "Seules develop et hotfix/* peuvent cibler main."
+            exit 1
+          fi
